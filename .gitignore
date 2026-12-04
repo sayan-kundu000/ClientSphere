@@ -1,0 +1,30 @@
+# Dependencies & builds
+node_modules/
+.next/
+dist/
+build/
+out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Local persistent data & generated media/artifacts
+.data/
+.tmp_tour/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
