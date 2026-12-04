@@ -7,8 +7,9 @@ RUN apk add --no-cache curl
 COPY package.json package-lock.json* ./
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
 
-RUN npm ci --workspace=packages/shared --workspace=apps/api --include-workspace-root || npm install
+RUN npm ci --workspace=packages/shared --workspace=apps/api --include-workspace-root || npm install --workspace=packages/shared --workspace=apps/api --include-workspace-root
 
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api

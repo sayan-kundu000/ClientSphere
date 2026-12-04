@@ -13,7 +13,7 @@ async function bootstrap() {
   await startAutomationWorker(config.enableEmbeddedWorker);
 
   const app = createApp();
-  const server = app.listen(config.port, '0.0.0.0', () => {
+  const server = app.listen(config.port, () => {
     logInfo('ClientSphere API server listening', {
       port: config.port,
       dbAdapter: db.kind,

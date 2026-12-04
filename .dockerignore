@@ -2,6 +2,7 @@ node_modules
 .next
 dist
 .data
+.tmp_tour
 .git
 .env
 *.log
