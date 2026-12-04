@@ -1,0 +1,8 @@
+# Assessment 12 – ClientSphere Test Strategy & Coverage Matrix
+
+| Layer | Tools | Scope & Invariants Verified |
+|---|---|---|
+| **Python FastAPI Service (`apps/intelligence`)** | `pytest`, `fastapi.testclient`, `HTTPX` | Explainable scoring sums & tiers, disposable domain rejection, CSV normalization (`+alias`/dot Gmail), phone E.164 normalization, intra-batch & cross-DB fuzzy duplicate detection, sales velocity & non-double-counted forecasts (`test_intelligence.py`), 2,000-row CSV throughput benchmark (`benchmark_lead_processing.py`) |
+| **Core Express API (`apps/api`)** | `Vitest`, `Supertest`, `PGlite` | Health/readiness/metrics probes, JWT refresh rotation & token-family reuse revocation, RBAC & field-level PII masking + `SENSITIVE_DATA_ACCESS` audit logging, M2M `contact_companies` integrity (`409 RELATIONSHIP_IN_USE`), collaborative `opportunity_team_members` visibility & ≤100% split validation, optimistic concurrency `409 CONCURRENT_MODIFICATION`, `Idempotency-Key` CSV deduplication, active `sales_rep` assignment guard, automation retries + DLQ recovery + loop depth blocker, consent-enforced sandbox email, HMAC-SHA256 webhook verification + idempotency (`crm.test.ts`) |
+| **Next.js Frontend (`apps/web`)** | `Vitest`, `@testing-library/react`, `jsdom` | Login Zod validation, 5-persona quick login rendering, safe server error display without stack-trace leaks (`frontend.test.tsx`) |
+| **End-to-End Browser (`tests/e2e`)** | `Playwright` + Chromium | Full browser login → Dashboard → Contact 360 M2M & audited PII reveal → Pipeline Kanban & Deal Team → FastAPI CSV Import Wizard → Automation Loop Guard → Sales Intelligence Console (`clientsphere.spec.ts`) |

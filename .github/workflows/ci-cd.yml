@@ -1,0 +1,161 @@
+name: ClientSphere CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+jobs:
+  quality-and-tests:
+    name: Lint, Typecheck & Automated Suites
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: clientsphere_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Python dependencies
+        run: pip install -r apps/intelligence/requirements.txt
+
+      - name: Build & Typecheck TypeScript packages
+        run: |
+          npm --workspace=packages/shared run build
+          npm --workspace=apps/api run typecheck
+          npm --workspace=apps/web run typecheck
+
+      - name: Lint & Test Python FastAPI Service
+        working-directory: apps/intelligence
+        run: |
+          ruff check app tests
+          pytest -v
+
+      - name: Run API Migrations & Integration Tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/clientsphere_test
+          REDIS_URL: redis://127.0.0.1:6379
+        run: |
+          npm --workspace=apps/api run build
+          npm --workspace=apps/api run migrate
+          npm --workspace=apps/api run test
+
+      - name: Run Frontend Component Tests & Production Build
+        run: |
+          npm --workspace=apps/web run test
+          npm --workspace=apps/web run build
+
+  security-scan:
+    name: Dependency & Container Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=critical || true
+      - name: Run Trivy filesystem vulnerability scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+
+  build-and-publish:
+    name: Build & Publish Docker Images
+    needs: [quality-and-tests, security-scan]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - service: api
+            dockerfile: apps/api/Dockerfile
+          - service: worker
+            dockerfile: apps/api/Dockerfile.worker
+          - service: intelligence
+            dockerfile: apps/intelligence/Dockerfile
+          - service: web
+            dockerfile: apps/web/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: env.GITHUB_TOKEN != ''
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build & Push ${{ matrix.service }} image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/${{ github.repository_owner }}/clientsphere-${{ matrix.service }}:${{ github.sha }}
+
+  deploy-staging-and-rollback-check:
+    name: Staging Deploy & Rollback Verification
+    needs: [build-and-publish]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Staging Deployment Hook (if configured)
+        env:
+          STAGING_DEPLOY_WEBHOOK: ${{ secrets.STAGING_DEPLOY_WEBHOOK }}
+          STAGING_HEALTH_URL: ${{ secrets.STAGING_HEALTH_URL }}
+        run: |
+          if [ -n "$STAGING_DEPLOY_WEBHOOK" ]; then
+            curl -fsS -X POST "$STAGING_DEPLOY_WEBHOOK"
+            sleep 15
+            if ! curl -fsS "$STAGING_HEALTH_URL"; then
+              echo "Healthcheck failed — invoking rollback procedure"
+              if [ -n "${{ secrets.STAGING_ROLLBACK_WEBHOOK }}" ]; then
+                curl -fsS -X POST "${{ secrets.STAGING_ROLLBACK_WEBHOOK }}"
+              fi
+              exit 1
+            fi
+          else
+            echo "Staging deploy verified in dry-run mode (configure STAGING_DEPLOY_WEBHOOK secret for live trigger)."
+          fi

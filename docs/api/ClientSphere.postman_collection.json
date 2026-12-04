@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "ClientSphere Enterprise CRM API v1",
+    "_postman_id": "clientsphere-api-v1-collection",
+    "description": "End-to-end Postman collection covering Auth, Leads, M2M Contacts/Companies, Opportunities & Teams, Imports, Automations, Webhooks, and Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "captureKey", "value": "cs_live_demo_capture_key_change_me" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Login as Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.accessToken) { pm.collectionVariables.set('accessToken', json.data.accessToken); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@clientsphere.demo\",\"password\":\"DemoPass123!\"}"
+        }
+      }
+    },
+    {
+      "name": "2. Leads - List Paginated",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/leads?page=1&limit=25"
+      }
+    },
+    {
+      "name": "3. Contacts - Link M2M Company",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/contacts/60000000-0000-4000-8000-000000000001/companies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"companyId\":\"50000000-0000-4000-8000-000000000003\",\"roleTitle\":\"Advisor\",\"isPrimary\":false}"
+        }
+      }
+    },
+    {
+      "name": "4. Opportunities - List Collaborative Pipeline",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/opportunities"
+      }
+    },
+    {
+      "name": "5. Imports - Execute Idempotent CSV Import",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "postman-import-001" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/imports/execute",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"filename\":\"postman-sample.csv\",\"duplicateStrategy\":\"skip\",\"csvContent\":\"first_name,last_name,email,phone,company_name,job_title,source,consent_marketing\\nSam,Vega,sam.vega@novacloud.io,+14155550177,NovaCloud Corp,VP Engineering,demo_request,true\"}"
+        }
+      }
+    },
+    {
+      "name": "6. Automations - Simulate Loop Safeguard",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/automations/simulate-loop"
+      }
+    },
+    {
+      "name": "7. Integrations - Public Web Lead Capture",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Capture-Key", "value": "{{captureKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/v1/integrations/lead-capture",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"firstName\":\"Rhea\",\"lastName\":\"Kapoor\",\"email\":\"rhea@orbitai.dev\",\"companyName\":\"Orbit AI\",\"jobTitle\":\"CTO\",\"consentMarketing\":true}"
+        }
+      }
+    },
+    {
+      "name": "8. Analytics - Sales Intelligence Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/analytics/overview"
+      }
+    }
+  ]
+}

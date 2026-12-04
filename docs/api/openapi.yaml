@@ -1,0 +1,276 @@
+openapi: 3.0.3
+info:
+  title: ClientSphere Enterprise CRM API
+  version: 1.0.0
+  description: |
+    Enterprise CRM, Sales Pipeline, Workflow Automation, and Intelligence REST API.
+    Supports JWT Bearer authentication with refresh rotation & revocation, tenant isolation,
+    role-based and resource-level access control, idempotency keys, optimistic concurrency,
+    and HMAC-SHA256 webhook verification.
+servers:
+  - url: http://localhost:4000
+    description: Local Development API
+  - url: https://clientsphere-api.up.railway.app
+    description: Railway Production API
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    CaptureKey:
+      type: apiKey
+      in: header
+      name: X-Capture-Key
+  schemas:
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            requestId: { type: string, format: uuid }
+            details: { type: array, items: { type: object } }
+    PaginationMeta:
+      type: object
+      properties:
+        requestId: { type: string }
+        page: { type: integer, example: 1 }
+        limit: { type: integer, example: 25 }
+        total: { type: integer, example: 100 }
+        totalPages: { type: integer, example: 4 }
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      responses:
+        '200': { description: Service is alive }
+  /ready:
+    get:
+      summary: Database readiness probe
+      responses:
+        '200': { description: PostgreSQL database ready }
+        '503': { description: Database unavailable }
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate and issue JWT access + refresh token pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: admin@clientsphere.demo }
+                password: { type: string, example: DemoPass123! }
+      responses:
+        '200': { description: Authenticated session }
+        '401': { description: Invalid credentials }
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate refresh token with reuse detection
+      responses:
+        '200': { description: Rotated tokens }
+        '401': { description: Expired or reused token }
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke refresh token
+      responses:
+        '200': { description: Session revoked }
+  /api/v1/leads:
+    get:
+      summary: List paginated leads with RBAC row filtering
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 25 }
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: tier
+          schema: { type: string, enum: [hot, warm, cold] }
+      responses:
+        '200': { description: Paginated lead list }
+    post:
+      summary: Create lead, auto-score via FastAPI intelligence, and trigger automations
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Lead created }
+        '400': { description: Validation error }
+        '409': { description: Duplicate lead email }
+  /api/v1/leads/{id}/convert:
+    post:
+      summary: Transactionally convert lead into Company, Contact, M2M link, and Opportunity
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Lead converted }
+        '409': { description: Lead already converted }
+  /api/v1/contacts:
+    get:
+      summary: List contacts with sensitive PII masked by default
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Paginated contacts }
+    post:
+      summary: Create contact with optional initial company affiliation
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Contact created }
+  /api/v1/contacts/{id}:
+    get:
+      summary: Get contact profile, M2M companies, opportunities, and activities
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: includeSensitive
+          schema: { type: boolean }
+      responses:
+        '200': { description: Contact detail }
+        '403': { description: Field-level access denied }
+  /api/v1/contacts/{id}/companies:
+    post:
+      summary: Link or update M2M Contact-to-Company affiliation
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201': { description: Affiliation saved }
+  /api/v1/companies:
+    get:
+      summary: List companies with contact and pipeline aggregates
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Paginated companies }
+  /api/v1/opportunities:
+    get:
+      summary: List opportunities honoring owner, deal-team membership, and sharing rules
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Paginated opportunities }
+    post:
+      summary: Create opportunity and assign creator as lead_ae in opportunity_team_members
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Opportunity created }
+  /api/v1/opportunities/{id}/transition:
+    post:
+      summary: Transition opportunity stage with optimistic concurrency version check
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Stage transitioned }
+        '409': { description: Optimistic lock conflict }
+  /api/v1/opportunities/{id}/team:
+    post:
+      summary: Add or update collaborative sales rep on opportunity team (enforces <= 100% split)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201': { description: Collaborator updated }
+        '400': { description: Revenue split exceeds 100% }
+  /api/v1/activities:
+    get:
+      summary: Query activity timeline and overdue tasks
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Activity list }
+    post:
+      summary: Log call, email, meeting, note, or task
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Activity created }
+  /api/v1/imports/analyze:
+    post:
+      summary: Analyze CSV rows via FastAPI for normalization, validation, and duplicate detection
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Validation and deduplication preview }
+  /api/v1/imports/execute:
+    post:
+      summary: Execute idempotent transactional CSV lead import
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+      responses:
+        '201': { description: Import completed }
+  /api/v1/automations/rules:
+    get:
+      summary: List workflow automation rules
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Automation rules }
+    post:
+      summary: Create workflow automation rule
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Rule created }
+  /api/v1/automations/executions/{id}/retry:
+    post:
+      summary: Recover a dead-letter (DLQ) automation execution
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Execution reprocessed }
+  /api/v1/integrations/email/send:
+    post:
+      summary: Send outbound sandbox email enforcing explicit email consent
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201': { description: Sandbox email logged }
+        '422': { description: Contact opted out of email consent }
+  /api/v1/integrations/telephony/webhook:
+    post:
+      summary: Receive HMAC-SHA256 signed telephony webhook with replay & idempotency protection
+      responses:
+        '201': { description: Call activity logged }
+        '401': { description: Invalid HMAC signature or expired timestamp }
+  /api/v1/integrations/lead-capture:
+    post:
+      summary: Public web lead capture endpoint enforcing consent and API key auth
+      security: [{ CaptureKey: [] }]
+      responses:
+        '201': { description: Lead captured and scored }
+  /api/v1/analytics/overview:
+    get:
+      summary: Fetch RBAC-scoped pipeline conversion, sales velocity, forecast, and lead priority
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Sales intelligence metrics }

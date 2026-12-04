@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ClientSphere Presentation Slides</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+    }
+    .slide {
+      display: none;
+      width: 1280px;
+      height: 720px;
+      padding: 46px 56px;
+      background: radial-gradient(circle at 85% 15%, rgba(79, 70, 229, 0.28), transparent 45%),
+                  radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.16), transparent 45%),
+                  linear-gradient(145deg, #0b1120 0%, #0f172a 55%, #1e1b4b 100%);
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .pill {
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(79, 70, 229, 0.28);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      font-size: 13px; font-weight: 600; color: #c7d2fe;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    h1 { font-size: 42px; line-height: 1.12; letter-spacing: -0.03em; margin-top: 12px; }
+    .sub { font-size: 19px; color: #cbd5e1; line-height: 1.45; margin-top: 10px; max-width: 980px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
+    .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 20px; }
+    .card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 20px 22px;
+      backdrop-filter: blur(8px);
+    }
+    .card.highlight {
+      border-color: rgba(129, 140, 248, 0.65);
+      background: rgba(30, 27, 75, 0.58);
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.18);
+    }
+    .card h3 { font-size: 18px; font-weight: 700; color: #e0e7ff; margin-bottom: 8px; }
+    .card p, .card li { font-size: 14.5px; color: #cbd5e1; line-height: 1.5; }
+    .card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .tag {
+      display: inline-block; padding: 3px 9px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 700; background: rgba(6, 182, 212, 0.2);
+      color: #67e8f9; margin-bottom: 8px; text-transform: uppercase;
+    }
+    .tag.warn { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .tag.ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: #94a3b8; border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding-top: 12px;
+    }
+    .arch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
+    .arch-box {
+      flex: 1; background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 14px; padding: 16px; text-align: left;
+    }
+    .arrow { font-size: 24px; color: #818cf8; font-weight: 800; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 18px; }
+    .stat { background: rgba(30, 41, 59, 0.65); border-radius: 12px; padding: 14px 16px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    .stat .val { font-size: 26px; font-weight: 800; color: #a5b4fc; }
+    .stat .lbl { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <!-- SLIDE 1: OVERVIEW -->
+  <section id="slide-01" class="slide active">
+    <div>
+      <div class="topbar">
+        <div class="brand"><div class="logo">CS</div>ClientSphere Enterprise CRM</div>
+        <div class="pill">01 · Project Overview</div>
+      </div>
+      <h1>One Unified Command Center for Modern Customer Operations</h1>
+      <p class="sub">Replacing scattered spreadsheets and blind follow-ups with structured accounts, explainable lead scoring, collaborative deals, safe automation, and audit compliance.</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="tag warn">Before ClientSphere</div>
+          <h3>Disconnected Chaos &amp; Risk</h3>
+          <ul>
+            <li>• Duplicate leads clutter rep queues and waste hours.</li>
+            <li>• Private phone numbers sit visible with zero audit trail.</li>
+            <li>• Deals stall between discovery and proposal silently.</li>
+            <li>• Sales leaders guess revenue forecasts on spreadsheets.</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <div class="tag ok">With ClientSphere</div>
+          <h3>Calm, Auditable Revenue Execution</h3>
+          <ul>
+            <li>• Atomic lead conversion creates Company, Contact &amp; Deal cleanly.</li>
+            <li>• Audited PII reveal masks sensitive fields until explicitly logged.</li>
+            <li>• Loop-guarded workflow engine automates every timely follow-up.</li>
+            <li>• Python FastAPI scores leads &amp; forecasts pipeline transparently.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="val">15 / 15</div><div class="lbl">Assessments + Domain Capstone</div></div>
+        <div class="stat"><div class="val">7,526+ rows/s</div><div class="lbl">Python CSV Validation Speed</div></div>
+        <div class="stat"><div class="val">5 Roles</div><div class="lbl">Fine-Grained RBAC &amp; Sharing</div></div>
+        <div class="stat"><div class="val">6 Containers</div><div class="lbl">Production Docker &amp; Railway Ready</div></div>
+      </div>
+    </div>
+    <div class="footer"><span>ClientSphere · Orion LMS Project 06</span><span>github.com/sayan-kundu000/ClientSphere</span></div>
+  </section>
+
+  <!-- SLIDE 2: ROLES & DOMAIN -->
+  <section id="slide-02" class="slide">
+    <div>
+      <div class="topbar">
+        <div class="brand"><div class="logo">CS</div>ClientSphere Enterprise CRM</div>
+        <div class="pill">02 · Roles &amp; Domain Model</div>
+      </div>
+      <h1>Multi-Tenant Governance &amp; Many-to-Many Relationships</h1>
+      <p class="sub">Every query scopes strictly to tenant organizations, respects team visibility policies, and models real B2B buying committees cleanly.</p>
+      <div class="grid5">
+        <div class="card highlight"><div class="tag">Role 1</div><h3>CRM Admin</h3><p>Full governance, RBAC sharing policies, webhook secrets, and audit logs.</p></div>
+        <div class="card"><div class="tag">Role 2</div><h3>Sales Manager</h3><p>Team forecasts, audited PII reveals, deal approvals, and automation rules.</p></div>
+        <div class="card"><div class="tag">Role 3</div><h3>Sales Rep</h3><p>Lead scoring, M2M accounts, Kanban stages, deal teams, and call logging.</p></div>
+        <div class="card"><div class="tag ok">Role 4</div><h3>Marketing User</h3><p>Inbound web lead capture, CSV import wizard, and duplicate resolution.</p></div>
+        <div class="card"><div class="tag warn">Role 5</div><h3>Support Agent</h3><p>Omnichannel activities &amp; TCPA opt-outs; blocked from deal value &amp; margin fields.</p></div>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <h3>Many-to-Many Contacts</h3>
+          <p>A single executive contact links to multiple companies (e.g., COO at Company A + Board Advisor at Company B) via <code>contact_companies</code> with primary flags.</p>
+        </div>
+        <div class="card">
+          <h3>Collaborative Deal Teams</h3>
+          <p>Opportunities support Lead Reps, Solution Architects, and Executive Sponsors with tracked <code>split_percent</code> attribution and team-shared edit policies.</p>
+        </div>
+        <div class="card">
+          <h3>Relationship Integrity</h3>
+          <p>Archive &amp; merge guards block deleting companies holding active deals or contacts, keeping lifetime historical reporting cleanly intact.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Strict Tenant &amp; Team Isolation</span><span>Audited Sensitive PII Access</span></div>
+  </section>
+
+  <!-- SLIDE 3: TECH STACK -->
+  <section id="slide-03" class="slide">
+    <div>
+      <div class="topbar">
+        <div class="brand"><div class="logo">CS</div>ClientSphere Enterprise CRM</div>
+        <div class="pill">03 · Full-Stack Architecture</div>
+      </div>
+      <h1>Purpose-Built Polyglot Architecture in Simple Terms</h1>
+      <p class="sub">Each tier picks the cleanest tool for its job — reactive UI in TypeScript, transactional workflows in Node/Express, and math/CSV speed in Python.</p>
+      <div class="arch-row">
+        <div class="arch-box">
+          <div class="tag">Frontend UI</div>
+          <h3>Next.js 14 + React 18</h3>
+          <p style="font-size:13.5px;color:#cbd5e1;margin-top:6px;">App Router, TypeScript, Tailwind CSS, TanStack Query, Zod forms, dynamic runtime proxy.</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="arch-box" style="border-color:rgba(16,185,129,0.5);">
+          <div class="tag ok">Core API &amp; Worker</div>
+          <h3>Node 22 + Express</h3>
+          <p style="font-size:13.5px;color:#cbd5e1;margin-top:6px;">JWT + SHA-256 refresh rotation, RBAC, scrypt crypto, BullMQ loop-guarded worker, Swagger.</p>
+        </div>
+        <div class="arrow">↔</div>
+        <div class="arch-box" style="border-color:rgba(6,182,212,0.5);">
+          <div class="tag">Intelligence</div>
+          <h3>Python 3.12 + FastAPI</h3>
+          <p style="font-size:13.5px;color:#cbd5e1;margin-top:6px;">5-pillar lead scoring, fuzzy SequenceMatcher dedup, CSV normalization, funnel &amp; forecast math.</p>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <h3>PostgreSQL 16 + PGlite</h3>
+          <p>Normalized schemas, composite indexes, JSONB automation metadata &amp; triggers; switches transparently to in-process PGlite locally with zero database setup.</p>
+        </div>
+        <div class="card">
+          <h3>Redis + BullMQ Queue</h3>
+          <p>Durable retries with exponential backoff, deduplication cooldown keys, plus an automatic PostgreSQL <code>automation_jobs</code> queue fallback offline.</p>
+        </div>
+        <div class="card">
+          <h3>Quality &amp; Cloud Hosting</h3>
+          <p>Pytest, Vitest, React Testing Library, Playwright E2E, 6-service Docker Compose, GitHub Actions CI/CD, and multi-service Railway deployment.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>API Documentation: Swagger /api-docs + FastAPI /docs</span><span>Zero External Dependencies Locally</span></div>
+  </section>
+
+  <!-- SLIDE 4: USE CASES & CLOSING -->
+  <section id="slide-04" class="slide">
+    <div>
+      <div class="topbar">
+        <div class="brand"><div class="logo">CS</div>ClientSphere Enterprise CRM</div>
+        <div class="pill">14 · Use Cases &amp; Production Proof</div>
+      </div>
+      <h1>Real-World Industry Use Cases &amp; Incident Hardening</h1>
+      <p class="sub">Designed and battle-tested across B2B software, healthcare privacy teams, logistics networks, and high-stakes operational fail-safes.</p>
+      <div class="grid3">
+        <div class="card highlight">
+          <div class="tag">B2B SaaS Sales</div>
+          <h3>Complex Buying Committees</h3>
+          <p>Reps link VPs across subsidiaries, track solution architect deal splits, score inbound demo leads in milliseconds, and inspect transparent forecasts.</p>
+        </div>
+        <div class="card">
+          <div class="tag warn">Healthcare Networks</div>
+          <h3>Audited Privacy &amp; Consent</h3>
+          <p>Patient care coordinators mask direct numbers behind <code>reveal-pii</code> logs and enforce strict TCPA opt-out compliance on every activity touch.</p>
+        </div>
+        <div class="card">
+          <div class="tag ok">Logistics &amp; Supply Chain</div>
+          <h3>Multi-Branch Account 360</h3>
+          <p>Regional managers share warehouse accounts safely via read-only cross-team rules and ingest clean trade-show leads at 7,500+ rows per second.</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Two Production Incident RCAs Solved</h3>
+          <p>Fixed runaway automation webhook loops via depth-3 chain caps &amp; 60s cooldowns, plus eliminated API memory spikes by streaming 500-row CSV chunks via Python.</p>
+        </div>
+        <div class="card">
+          <h3>Complete Delivery Package Ready</h3>
+          <p>Source code on GitHub <strong>sayan-kundu000/ClientSphere</strong>, 37-page A4 engineering guide (259 paragraphs), live Railway cloud URLs, and verified E2E tests.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Thank You for Touring ClientSphere</span><span>github.com/sayan-kundu000/ClientSphere</span></div>
+  </section>
+
+  <script>
+    window.showSlide = (id) => {
+      document.querySelectorAll(".slide").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+    };
+  </script>
+</body>
+</html>

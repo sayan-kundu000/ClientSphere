@@ -1,0 +1,6 @@
+# ClientSphere Code Ownership (Assessment 10)
+* @sayan-kundu000
+/apps/api/src/db/migrations/ @sayan-kundu000
+/apps/api/src/middleware/auth.ts @sayan-kundu000
+/apps/intelligence/ @sayan-kundu000
+/.github/workflows/ @sayan-kundu000
